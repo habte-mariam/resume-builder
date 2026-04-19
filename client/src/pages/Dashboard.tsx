@@ -1,20 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import axios from "axios"; // 🚀 Using standard axios since local instance is missing
+import axios from "axios";
 import {
-    Plus,
-    UserCircle,
-    Layout,
-    X,
-    FolderSimple,
-    Clock,
-    MagnifyingGlass,
-    List,
-    SquaresFour
+    Plus, UserCircle, Layout, X, FolderSimple, Clock, MagnifyingGlass, List, SquaresFour, List as MenuIcon
 } from "@phosphor-icons/react";
 
 export default function Dashboard() {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [cvName, setCvName] = useState("");
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
@@ -81,19 +74,27 @@ export default function Dashboard() {
 
 
     return (
-        <div className="flex min-h-screen bg-[#FBFBFB] text-slate-900 font-sans">
+        <div className="flex flex-col lg:flex-row min-h-screen bg-[#FBFBFB] text-slate-900 font-sans">
 
-            {/* --- SIDEBAR (Desktop Only) --- */}
-            <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-slate-100 p-6 sticky top-0 h-screen">
-                <div className="flex items-center gap-3 mb-10 px-2">
-                    <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
-                        <Layout size={18} weight="fill" className="text-white" />
+            {/* --- SIDEBAR (PC) & MOBILE DRAWER --- */}
+            <aside className={`
+                fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-100 p-6 transform transition-transform duration-300 lg:relative lg:translate-x-0
+                ${isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0"}
+            `}>
+                <div className="flex items-center justify-between lg:justify-start gap-3 mb-10 px-2">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
+                            <Layout size={18} weight="fill" className="text-white" />
+                        </div>
+                        <span className="text-xl font-black tracking-tighter uppercase">Builder</span>
                     </div>
-                    <span className="text-xl font-black tracking-tighter">BUILDER</span>
+                    <button className="lg:hidden" onClick={() => setIsMobileMenuOpen(false)}>
+                        <X size={24} />
+                    </button>
                 </div>
 
-                <nav className="space-y-1 flex-1">
-                    <button className="flex items-center gap-3 w-full p-3 bg-slate-900 text-white rounded-xl font-medium shadow-lg shadow-slate-200 transition-all">
+                <nav className="space-y-2 flex-1">
+                    <button className="flex items-center gap-3 w-full p-3 bg-slate-900 text-white rounded-xl font-medium shadow-md transition-all">
                         <SquaresFour size={20} weight="fill" /> Dashboard
                     </button>
                     <button className="flex items-center gap-3 w-full p-3 text-slate-500 hover:bg-slate-50 rounded-xl font-medium transition-all">
@@ -104,119 +105,111 @@ export default function Dashboard() {
                     </button>
                 </nav>
 
-                <div className="bg-blue-50 p-4 rounded-2xl">
-                    <p className="text-xs font-bold text-blue-600 uppercase mb-1">Pro Plan</p>
-                    <p className="text-[11px] text-blue-400 leading-tight">Get unlimited exports and premium templates.</p>
+                <div className="mt-auto bg-blue-50 p-4 rounded-2xl">
+                    <p className="text-xs font-bold text-blue-600 uppercase mb-1">Standard Plan</p>
+                    <p className="text-[11px] text-blue-400 leading-tight">Syncing with your database is active.</p>
                 </div>
             </aside>
 
             {/* --- MAIN CONTENT --- */}
-            <main className="flex-1 flex flex-col min-w-0">
+            <main className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
 
                 {/* Mobile Header */}
-                <header className="lg:hidden flex justify-between items-center p-4 bg-white border-b">
+                <header className="lg:hidden flex justify-between items-center p-4 bg-white border-b sticky top-0 z-40">
+                    <button onClick={() => setIsMobileMenuOpen(true)}>
+                        <MenuIcon size={24} />
+                    </button>
                     <div className="font-black text-xl tracking-tighter">BUILDER</div>
-                    <UserCircle size={32} weight="duotone" className="text-slate-400" />
+                    <UserCircle size={28} weight="duotone" className="text-slate-400" />
                 </header>
 
                 <div className="p-6 lg:p-12 max-w-5xl w-full mx-auto">
 
-                    {/* Welcome & Search */}
-                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                    {/* Header Area */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
                         <div>
-                            <h1 className="text-4xl font-black tracking-tight mb-2">Hello! 👋</h1>
-                            <p className="text-slate-500 font-medium">Ready to build your next big opportunity?</p>
+                            <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">My Resumes</h1>
+                            <p className="text-slate-500 font-medium">Create or manage your professional documents.</p>
                         </div>
-                        <div className="relative group">
-                            <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-black transition-colors" />
+                        <div className="relative group w-full md:w-72">
+                            <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                             <input
                                 type="text"
-                                placeholder="Search resumes..."
-                                className="pl-11 pr-6 py-3 bg-white border border-slate-200 rounded-2xl w-full md:w-64 outline-none focus:border-black transition-all shadow-sm"
+                                placeholder="Search..."
+                                className="pl-11 pr-6 py-3 bg-white border border-slate-200 rounded-2xl w-full outline-none focus:border-black shadow-sm transition-all"
                             />
                         </div>
                     </div>
 
-                    {/* Dashboard Grid */}
+                    {/* Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {/* New Card Button */}
+                        {/* New Card */}
                         <button
                             onClick={() => setIsModalOpen(true)}
-                            className="h-64 bg-linear-to-br from-blue-600 to-indigo-700 rounded-[2.5rem] p-8 flex flex-col justify-between items-start text-white shadow-xl shadow-blue-100 hover:scale-[1.02] transition-transform relative overflow-hidden group"
+                            className="h-56 md:h-64 bg-linear-to-br from-blue-600 to-indigo-700 rounded-4xl p-8 flex flex-col justify-between items-start text-white shadow-lg hover:scale-[1.02] transition-all relative overflow-hidden group"
                         >
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-700"></div>
                             <div className="bg-white/20 p-3 rounded-xl backdrop-blur-md">
                                 <Plus size={24} weight="bold" />
                             </div>
                             <div className="text-left">
-                                <h3 className="text-xl font-bold">New Resume</h3>
-                                <p className="text-blue-100 text-sm opacity-80">Start with a blank slate</p>
+                                <h3 className="text-xl font-bold">Create New</h3>
+                                <p className="text-blue-100 text-sm opacity-80">Build your career profile</p>
                             </div>
                         </button>
 
-                        {/* Existing CV Card (Static Example) */}
-                        <div className="h-64 bg-white border border-slate-100 rounded-[2.5rem] p-6 flex flex-col shadow-sm hover:shadow-md transition-all cursor-pointer group">
-                            <div className="flex-1 bg-slate-50 rounded-2xl mb-4 flex items-center justify-center border border-slate-50 group-hover:bg-slate-100 transition-colors">
+                        {/* Example CV Card */}
+                        <div className="h-56 md:h-64 bg-white border border-slate-100 rounded-4xl p-6 flex flex-col shadow-sm hover:shadow-md transition-all cursor-pointer group">
+                            <div className="flex-1 bg-slate-50 rounded-2xl mb-4 flex items-center justify-center group-hover:bg-slate-100 transition-colors">
                                 <Layout size={40} className="text-slate-200" />
                             </div>
                             <div className="flex justify-between items-center">
                                 <div>
-                                    <h3 className="font-bold text-slate-800">Software Engineer CV</h3>
+                                    <h3 className="font-bold text-slate-800">Untitled Resume</h3>
                                     <span className="text-[11px] text-slate-400 font-bold uppercase flex items-center gap-1">
-                                        <Clock size={14} /> Edited yesterday
+                                        <Clock size={14} /> Recently updated
                                     </span>
                                 </div>
-                                <button className="p-2 hover:bg-slate-50 rounded-lg transition-colors">
-                                    <List size={20} weight="bold" className="text-slate-400" />
-                                </button>
+                                <List size={20} weight="bold" className="text-slate-400" />
                             </div>
                         </div>
                     </div>
                 </div>
             </main>
 
-            {/* --- CREATE MODAL --- */}
+            {/* --- MODAL --- */}
             {isModalOpen && (
                 <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
-                    {/* Backdrop */}
                     <div
-                        className="absolute inset-0 bg-white/80 backdrop-blur-xl transition-opacity animate-in fade-in duration-300"
+                        className="absolute inset-0 bg-white/60 backdrop-blur-md animate-in fade-in"
                         onClick={() => !loading && setIsModalOpen(false)}
-                    ></div>
-
-                    {/* Modal Content */}
-                    <div className="relative bg-white w-full max-w-lg rounded-[2.5rem] p-10 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-100 animate-in zoom-in-95 duration-300">
+                    />
+                    <div className="relative bg-white w-full max-w-md rounded-4xl p-8 md:p-10 shadow-2xl border border-slate-100 animate-in zoom-in-95">
                         <button
                             onClick={() => setIsModalOpen(false)}
-                            className="absolute top-8 right-8 text-slate-400 hover:text-black transition-colors"
+                            className="absolute top-6 right-6 text-slate-400 hover:text-black"
                             disabled={loading}
                         >
                             <X size={24} weight="bold" />
                         </button>
 
-                        <div className="space-y-8">
+                        <div className="space-y-6">
                             <div>
-                                <h2 className="text-3xl font-black tracking-tight mb-2">Create New</h2>
-                                <p className="text-slate-500 font-medium leading-relaxed">Give your project a name. This is only visible to you.</p>
+                                <h2 className="text-2xl font-black tracking-tight mb-1">Resume Name</h2>
+                                <p className="text-slate-500 text-sm">Give your new resume a title.</p>
                             </div>
-
-                            <div className="space-y-2">
-                                <input
-                                    type="text"
-                                    value={cvName}
-                                    onChange={(e) => setCvName(e.target.value)}
-                                    placeholder="Resume Title (e.g. My Next Job)"
-                                    className="w-full text-xl font-bold py-4 border-b-2 border-slate-100 focus:border-black outline-none transition-all placeholder:text-slate-200"
-                                    autoFocus
-                                    onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-                                    disabled={loading}
-                                />
-                            </div>
-
+                            <input
+                                type="text"
+                                value={cvName}
+                                onChange={(e) => setCvName(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
+                                placeholder="e.g. Software Engineer Role"
+                                className="w-full text-lg font-bold py-3 border-b-2 border-slate-100 focus:border-black outline-none transition-all"
+                                autoFocus
+                            />
                             <button
                                 onClick={handleCreate}
                                 disabled={!cvName.trim() || loading}
-                                className="w-full py-5 bg-black text-white rounded-2xl font-bold text-lg hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 transition-all shadow-xl shadow-slate-200 active:scale-[0.98] flex items-center justify-center gap-2"
+                                className="w-full py-4 bg-black text-white rounded-xl font-bold hover:bg-slate-800 disabled:bg-slate-200 transition-all shadow-xl shadow-slate-100"
                             >
                                 {loading ? "Creating..." : "Start Building"}
                             </button>
@@ -224,14 +217,6 @@ export default function Dashboard() {
                     </div>
                 </div>
             )}
-
-            {/* Floating Action Button (Mobile Only) */}
-            <button
-                onClick={() => setIsModalOpen(true)}
-                className="lg:hidden fixed bottom-6 right-6 w-14 h-14 bg-black text-white rounded-2xl shadow-2xl flex items-center justify-center active:scale-90 transition-transform z-40"
-            >
-                <Plus size={28} weight="bold" />
-            </button>
         </div>
     );
 }
