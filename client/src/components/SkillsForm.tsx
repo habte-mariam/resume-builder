@@ -1,5 +1,5 @@
 import React from "react";
-import { Lightning, Trash, Plus, Star } from "@phosphor-icons/react"; // ጥቅም ላይ ያልዋሉ አይኮኖች (Circle, CheckCircle) ወጥተዋል
+import { Lightning, Trash, Plus, Star } from "@phosphor-icons/react";
 
 interface Skill {
     id?: number;
@@ -40,6 +40,7 @@ export default function SkillsForm({ skills, setSkills }: Props) {
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 text-left pb-10">
+            {/* Header Section */}
             <div className="border-b border-slate-100 pb-6 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
                 <div>
                     <div className="flex items-center gap-3 mb-2">
@@ -48,7 +49,7 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                         </div>
                         <h2 className="text-3xl font-black text-slate-900 tracking-tight">Skills & Expertise</h2>
                     </div>
-                    <p className="text-slate-500 font-medium ml-1">Showcase your technical depth and professional capabilities.</p>
+                    <p className="text-slate-500 font-medium ml-1 text-sm">Showcase your technical depth and professional capabilities.</p>
                 </div>
                 <button
                     onClick={addSkill}
@@ -59,8 +60,9 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                 </button>
             </div>
 
+            {/* Empty State */}
             {skills.length === 0 && (
-                <div className="py-16 text-center border-2 border-dashed border-slate-200 rounded-4xl bg-slate-50/50"> {/* rounded-4xl ተብሎ ተስተካክሏል */}
+                <div className="py-16 text-center border-2 border-dashed border-slate-200 rounded-4xl bg-slate-50/50">
                     <div className="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
                         <Star size={32} weight="thin" className="text-slate-300" />
                     </div>
@@ -68,12 +70,13 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                 </div>
             )}
 
+            {/* Skills Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {skills.map((skill, index) => (
                     <div
                         key={index}
                         className="group relative flex flex-col gap-4 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 hover:border-blue-200 transition-all duration-300"
-                    > {/* rounded-3xl ተብሎ ተስተካክሏል */}
+                    >
                         <button
                             onClick={() => removeSkill(index)}
                             className="absolute top-4 right-4 p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-full transition-all opacity-0 group-hover:opacity-100"
@@ -94,7 +97,7 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                             </div>
 
                             <div className="flex flex-wrap gap-3">
-                                <div className="flex-1 min-w-30"> {/* min-w-30 ተብሎ ተስተካክሏል */}
+                                <div className="flex-1 min-w-30">
                                     <select
                                         name="category"
                                         value={skill.category}
@@ -110,7 +113,7 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                                     </select>
                                 </div>
 
-                                <div className="flex-1 min-w-30"> {/* min-w-30 ተብሎ ተስተካክሏል */}
+                                <div className="flex-1 min-w-30">
                                     <select
                                         name="level"
                                         value={skill.level}
@@ -125,9 +128,10 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                             </div>
                         </div>
 
+                        {/* Progress Bar Visualization */}
                         <div className="w-full h-1.5 bg-slate-50 rounded-full overflow-hidden">
                             <div
-                                className={`h-full transition-all duration-1000 ${skill.level === 'Expert' ? 'w-full bg-indigo-500' :
+                                className={`h-full transition-all duration-1000 ease-out ${skill.level === 'Expert' ? 'w-full bg-indigo-500' :
                                     skill.level === 'Intermediate' ? 'w-2/3 bg-blue-500' :
                                         'w-1/3 bg-slate-400'
                                     }`}
@@ -136,6 +140,13 @@ export default function SkillsForm({ skills, setSkills }: Props) {
                     </div>
                 ))}
             </div>
+
+            {/* Skill Tip */}
+            {skills.length > 0 && (
+                <p className="text-center text-[10px] font-bold text-slate-300 uppercase tracking-widest pt-4">
+                    Tip: Mix technical skills with soft skills for a balanced profile.
+                </p>
+            )}
         </div>
     );
 }

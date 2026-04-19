@@ -1,19 +1,19 @@
 import React from "react";
 import {
     GraduationCap, Calendar, Trash, Plus,
-    BookOpen, Certificate, ChartBar
+    BookOpen, Certificate, ChartBar, Info
 } from "@phosphor-icons/react";
 
-// 1. በ Drizzle Schema መሰረት የተስተካከለ Interface
+// 1. Logic & Interface Preservation
 interface Education {
     id: number;
-    profileId?: number; // ከቀድሞው resumeId ወደ profileId ተቀይሯል
+    profileId?: number;
     school: string;
     degree: string;
     fieldOfStudy: string;
     startDate: string;
     endDate: string;
-    gpa: string; // አዲስ የተጨመረ በ Schema መሰረት
+    gpa: string;
     description: string;
 }
 
@@ -49,149 +49,164 @@ export const EducationForm: React.FC<Props> = ({ educationList, setEducation }) 
         setEducation(educationList.filter((_, i) => i !== index));
     };
 
-    return (
-        <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 text-left pb-10">
+    const inputClass = "w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm font-medium";
+    const labelClass = "text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] mb-2 block ml-1";
+    const iconClass = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400";
 
-            {/* Header */}
-            <div className="border-b border-slate-100 pb-5 flex justify-between items-end">
+    return (
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+            {/* Header Section */}
+            <div className="border-b border-slate-100 pb-6 flex justify-between items-end">
                 <div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <GraduationCap size={32} weight="duotone" className="text-blue-600" />
-                        <h2 className="text-3xl font-black text-slate-900 tracking-tight">Education</h2>
-                    </div>
-                    <p className="text-slate-500 font-medium">Add your academic qualifications and achievements.</p>
+                    <h3 className="text-xl font-black text-slate-900 flex items-center gap-3">
+                        <GraduationCap size={28} weight="fill" className="text-blue-600" />
+                        Education
+                    </h3>
+                    <p className="text-slate-500 text-sm mt-1">Add your academic qualifications and educational background.</p>
                 </div>
-                <button
-                    onClick={addEducation}
-                    className="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-xl font-bold text-sm hover:bg-blue-100 transition-all"
-                >
-                    <Plus size={18} weight="bold" /> Add Education
-                </button>
             </div>
 
-            {educationList.length === 0 && (
-                <div className="py-20 text-center border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
-                    <GraduationCap size={48} weight="thin" className="mx-auto text-slate-300 mb-4" />
-                    <p className="text-slate-400 font-medium">No education added yet. Start by adding your degree.</p>
+            {/* Empty State */}
+            {educationList.length === 0 ? (
+                <div className="border-2 border-dashed border-slate-200 rounded-4xl p-12 text-center bg-slate-50/50">
+                    <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-300">
+                        <GraduationCap size={32} weight="duotone" />
+                    </div>
+                    <h4 className="text-slate-900 font-bold">No education added yet</h4>
+                    <p className="text-slate-500 text-sm mt-1 mb-6">Highlight your credentials to boost your profile strength.</p>
+                    <button
+                        onClick={addEducation}
+                        className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
+                    >
+                        <Plus size={18} weight="bold" /> Add Your Education
+                    </button>
                 </div>
-            )}
-
-            <div className="space-y-6">
-                {educationList.map((edu, index) => (
-                    <div key={edu.id} className="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
-
-                        <button
-                            onClick={() => removeEducation(index)}
-                            className="absolute -top-2 -right-2 p-2 bg-red-50 text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-500 hover:text-white z-10"
+            ) : (
+                <div className="space-y-6">
+                    {educationList.map((edu, index) => (
+                        <div
+                            key={edu.id}
+                            className="group relative bg-white border border-slate-100 rounded-4xl p-6 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 transition-all animate-in zoom-in-95 duration-300"
                         >
-                            <Trash size={18} weight="bold" />
-                        </button>
+                            {/* Floating Trash Button */}
+                            <button
+                                onClick={() => removeEducation(index)}
+                                className="absolute top-4 right-4 p-2.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-full transition-all opacity-0 group-hover:opacity-100 z-10"
+                                title="Remove Entry"
+                            >
+                                <Trash size={20} weight="bold" />
+                            </button>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                            {/* School Name */}
-                            <div className="md:col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">School / University *</label>
-                                <div className="relative">
-                                    <BookOpen size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* School Name */}
+                                <div className="md:col-span-2 relative">
+                                    <label className={labelClass}>School / University</label>
+                                    <BookOpen size={18} className={iconClass} />
                                     <input
                                         name="school"
                                         value={edu.school}
                                         onChange={(e) => handleChange(index, e)}
-                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-semibold"
+                                        className={inputClass}
                                         placeholder="e.g. Addis Ababa University"
+                                        autoComplete="off"
                                     />
                                 </div>
-                            </div>
 
-                            {/* Degree */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Degree *</label>
+                                {/* Degree */}
                                 <div className="relative">
-                                    <Certificate size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <label className={labelClass}>Degree</label>
+                                    <Certificate size={18} className={iconClass} />
                                     <input
                                         name="degree"
                                         value={edu.degree}
                                         onChange={(e) => handleChange(index, e)}
-                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-semibold"
-                                        placeholder="e.g. BSc, High School, etc."
+                                        className={inputClass}
+                                        placeholder="e.g. Bachelor of Science"
                                     />
                                 </div>
-                            </div>
 
-                            {/* Field of Study */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Field of Study</label>
-                                <input
-                                    name="fieldOfStudy"
-                                    value={edu.fieldOfStudy}
-                                    onChange={(e) => handleChange(index, e)}
-                                    className="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-semibold"
-                                    placeholder="e.g. Computer Science"
-                                />
-                            </div>
-
-                            {/* Start Date */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Start Date</label>
+                                {/* Field of Study */}
                                 <div className="relative">
-                                    <Calendar size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <label className={labelClass}>Field of Study</label>
+                                    <Info size={18} className={iconClass} />
+                                    <input
+                                        name="fieldOfStudy"
+                                        value={edu.fieldOfStudy}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={inputClass}
+                                        placeholder="e.g. Computer Science"
+                                    />
+                                </div>
+
+                                {/* Start Date */}
+                                <div className="relative">
+                                    <label className={labelClass}>Start Date</label>
+                                    <Calendar size={18} className={iconClass} />
                                     <input
                                         name="startDate"
                                         value={edu.startDate}
                                         onChange={(e) => handleChange(index, e)}
-                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-medium"
+                                        className={inputClass}
                                         placeholder="e.g. Sep 2018"
                                     />
                                 </div>
-                            </div>
 
-                            {/* End Date */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">End Date</label>
+                                {/* End Date */}
                                 <div className="relative">
-                                    <Calendar size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <label className={labelClass}>End Date / Expected</label>
+                                    <Calendar size={18} className={iconClass} />
                                     <input
                                         name="endDate"
                                         value={edu.endDate}
                                         onChange={(e) => handleChange(index, e)}
-                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-medium"
+                                        className={inputClass}
                                         placeholder="e.g. July 2022"
                                     />
                                 </div>
-                            </div>
 
-                            {/* GPA - አዲስ በ Schemaው መሰረት የተጨመረ */}
-                            <div className="md:col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">GPA / Result</label>
-                                <div className="relative">
-                                    <ChartBar size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                {/* GPA */}
+                                <div className="md:col-span-2 relative">
+                                    <label className={labelClass}>GPA / Result</label>
+                                    <ChartBar size={18} className={iconClass} />
                                     <input
                                         name="gpa"
                                         value={edu.gpa}
                                         onChange={(e) => handleChange(index, e)}
-                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-semibold"
-                                        placeholder="e.g. 3.8 or 8th Grade Result"
+                                        className={inputClass}
+                                        placeholder="e.g. 3.8 / 4.0 or Distinction"
+                                    />
+                                </div>
+
+                                {/* Description */}
+                                <div className="md:col-span-2 space-y-2">
+                                    <label className={labelClass}>Key Achievements / Coursework</label>
+                                    <textarea
+                                        name="description"
+                                        value={edu.description}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`${inputClass} pl-4 min-h-30 py-3 resize-none`}
+                                        placeholder="e.g. Specialized in Distributed Systems. Graduated with Honors."
                                     />
                                 </div>
                             </div>
-
-                            {/* Description */}
-                            <div className="md:col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Description / Achievements</label>
-                                <textarea
-                                    name="description"
-                                    value={edu.description}
-                                    onChange={(e) => handleChange(index, e)}
-                                    className="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-3xl h-32 outline-none transition-all font-medium resize-none text-slate-700 shadow-inner"
-                                    placeholder="e.g. Specialized in Software Engineering..."
-                                />
-                            </div>
-
                         </div>
+                    ))}
+                </div>
+            )}
+
+            {/* Full-width Add Button */}
+            {educationList.length > 0 && (
+                <button
+                    onClick={addEducation}
+                    className="w-full py-4 border-2 border-dashed border-blue-100 rounded-3xl bg-blue-50/30 text-blue-600 font-black flex items-center justify-center gap-2 hover:bg-blue-50 hover:border-blue-200 transition-all active:scale-[0.99] group"
+                >
+                    <div className="bg-blue-600 text-white p-1 rounded-lg group-hover:scale-110 transition-transform">
+                        <Plus size={16} weight="bold" />
                     </div>
-                ))}
-            </div>
+                    Add Another Education Entry
+                </button>
+            )}
         </div>
     );
 };

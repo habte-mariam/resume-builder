@@ -4,7 +4,7 @@ import {
 } from "@phosphor-icons/react";
 
 interface Experience {
-  id: number; // Date.now() በመጠቀም Unique ID እንሰጠዋለን
+  id: number;
   profileId?: number;
   company: string;
   role: string;
@@ -42,7 +42,6 @@ export default function ExperienceForm({ experience, setexperience }: Props) {
 
     if (type === "checkbox") {
       const checked = (e.target as HTMLInputElement).checked;
-      // 'Current' ከተመረጠ endDateን ባዶ እናደርጋለን
       newexperience[index] = {
         ...newexperience[index],
         [name]: checked,
@@ -58,158 +57,165 @@ export default function ExperienceForm({ experience, setexperience }: Props) {
     setexperience(experience.filter((_, i) => i !== index));
   };
 
-  return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 text-left pb-10">
+  const inputClass = "w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm font-medium";
+  const labelClass = "text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] mb-2 block ml-1";
+  const iconClass = "absolute left-4 top-1/2 -translate-y-1/2 text-slate-400";
 
-      {/* Header */}
-      <div className="border-b border-slate-100 pb-5 flex justify-between items-end">
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+
+      {/* Header Section */}
+      <div className="border-b border-slate-100 pb-6 flex justify-between items-end">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <Briefcase size={32} weight="duotone" className="text-blue-600" />
-            <h2 className="text-3xl font-black text-slate-900 tracking-tight">Work Experience</h2>
-          </div>
-          <p className="text-slate-500 font-medium">Add your relevant work history and achievements.</p>
+          <h3 className="text-xl font-black text-slate-900 flex items-center gap-3">
+            <Briefcase size={28} weight="fill" className="text-blue-600" />
+            Work Experience
+          </h3>
+          <p className="text-slate-500 text-sm mt-1">List your professional history, including internships and freelance work.</p>
         </div>
-        <button
-          onClick={addExperience}
-          className="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 transition-all shadow-lg shadow-blue-100"
-        >
-          <Plus size={18} weight="bold" /> Add Role
-        </button>
       </div>
 
-      {experience.length === 0 && (
-        <div className="py-20 text-center border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
-          <Briefcase size={48} weight="thin" className="mx-auto text-slate-300 mb-4" />
-          <p className="text-slate-400 font-medium">No experience added yet. Click the button above to start.</p>
+      {/* Empty State */}
+      {experience.length === 0 ? (
+        <div className="border-2 border-dashed border-slate-200 rounded-4xl p-12 text-center bg-slate-50/50">
+          <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mx-auto mb-4 text-slate-300">
+            <Briefcase size={32} weight="duotone" />
+          </div>
+          <h4 className="text-slate-900 font-bold">No experience added yet</h4>
+          <p className="text-slate-500 text-sm mt-1 mb-6">Adding work history increases your chances of getting hired.</p>
+          <button
+            onClick={addExperience}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
+          >
+            <Plus size={18} weight="bold" /> Add Work History
+          </button>
         </div>
-      )}
-
-      <div className="space-y-6">
-        {experience.map((exp, index) => (
-          <div key={exp.id} className="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
-
-            <button
-              onClick={() => removeExperience(index)}
-              className="absolute -top-2 -right-2 p-2 bg-red-50 text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-500 hover:text-white z-10"
+      ) : (
+        <div className="space-y-6">
+          {experience.map((exp, index) => (
+            <div
+              key={exp.id}
+              className="group relative bg-white border border-slate-100 rounded-4xl p-6 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 transition-all animate-in zoom-in-95 duration-300"
             >
-              <Trash size={18} weight="bold" />
-            </button>
+              {/* Floating Trash Button */}
+              <button
+                onClick={() => removeExperience(index)}
+                className="absolute top-4 right-4 p-2.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-full transition-all opacity-0 group-hover:opacity-100 z-10"
+                title="Remove Entry"
+              >
+                <Trash size={20} weight="bold" />
+              </button>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-              {/* Company Name */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Company Name *</label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Company Name */}
                 <div className="relative">
-                  <Buildings size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <label className={labelClass}>Company Name</label>
+                  <Buildings size={18} className={iconClass} />
                   <input
                     name="company"
                     value={exp.company}
                     onChange={(e) => handleChange(index, e)}
-                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-semibold"
-                    placeholder="e.g. Ethio Telecom"
+                    className={inputClass}
+                    placeholder="e.g. Google or Ethio Telecom"
+                    autoComplete="organization"
                   />
                 </div>
-              </div>
 
-              {/* Job Role */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Job Role *</label>
+                {/* Job Role */}
                 <div className="relative">
-                  <IdentificationBadge size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <label className={labelClass}>Job Title / Role</label>
+                  <IdentificationBadge size={18} className={iconClass} />
                   <input
                     name="role"
                     value={exp.role}
                     onChange={(e) => handleChange(index, e)}
-                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-semibold"
-                    placeholder="e.g. Data Analyst"
+                    className={inputClass}
+                    placeholder="e.g. Senior Software Engineer"
+                    autoComplete="organization-title"
                   />
                 </div>
-              </div>
 
-              {/* Location */}
-              <div className="md:col-span-2 space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Location</label>
-                <div className="relative">
-                  <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                {/* Location */}
+                <div className="md:col-span-2 relative">
+                  <label className={labelClass}>Location</label>
+                  <MapPin size={18} className={iconClass} />
                   <input
                     name="location"
                     value={exp.location}
                     onChange={(e) => handleChange(index, e)}
-                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-medium"
-                    placeholder="e.g. Addis Ababa, Ethiopia"
+                    className={inputClass}
+                    placeholder="e.g. Addis Ababa, Ethiopia or Remote"
                   />
                 </div>
-              </div>
 
-              {/* Start Date */}
-              <div className="space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Start Date *</label>
+                {/* Start Date */}
                 <div className="relative">
-                  <Calendar size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <label className={labelClass}>Start Date</label>
+                  <Calendar size={18} className={iconClass} />
                   <input
                     name="startDate"
                     value={exp.startDate}
                     onChange={(e) => handleChange(index, e)}
-                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-medium"
-                    placeholder="Mar 2022"
+                    className={inputClass}
+                    placeholder="e.g. Jan 2020"
                   />
                 </div>
-              </div>
 
-              {/* End Date with Toggle */}
-              <div className="space-y-2">
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">End Date</label>
-                  <label className="flex items-center gap-2 cursor-pointer group">
-                    <input
-                      type="checkbox"
-                      name="current"
-                      checked={exp.current}
-                      onChange={(e) => handleChange(index, e)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-8 h-4 bg-slate-200 rounded-full peer peer-checked:bg-blue-600 transition-all relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
-                    <span className={`text-[10px] font-bold uppercase transition-colors ${exp.current ? "text-blue-600" : "text-slate-400"}`}>Current</span>
-                  </label>
-                </div>
+                {/* End Date */}
                 <div className="relative">
-                  <Calendar size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    name="endDate"
-                    disabled={exp.current}
-                    value={exp.current ? "Present" : exp.endDate}
+                  <div className="flex justify-between items-center mb-2">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] ml-1">End Date</label>
+                    <label className="flex items-center gap-2 cursor-pointer group/toggle">
+                      <input
+                        type="checkbox"
+                        name="current"
+                        checked={exp.current}
+                        onChange={(e) => handleChange(index, e)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-7 h-4 bg-slate-200 rounded-full peer peer-checked:bg-blue-600 transition-all relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+                      <span className={`text-[10px] font-bold uppercase transition-colors ${exp.current ? "text-blue-600" : "text-slate-400"}`}>Current</span>
+                    </label>
+                  </div>
+                  <div className="relative">
+                    <Calendar size={18} className={iconClass} />
+                    <input
+                      name="endDate"
+                      disabled={exp.current}
+                      value={exp.current ? "" : exp.endDate}
+                      onChange={(e) => handleChange(index, e)}
+                      className={`${inputClass} ${exp.current ? "bg-slate-100/50 text-slate-400 border-dashed opacity-60" : ""}`}
+                      placeholder={exp.current ? "Present" : "e.g. Dec 2023"}
+                    />
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div className="md:col-span-2 space-y-2">
+                  <label className={labelClass}>Role Summary & Key Achievements</label>
+                  <textarea
+                    name="description"
+                    value={exp.description}
                     onChange={(e) => handleChange(index, e)}
-                    className={`w-full pl-12 pr-4 py-4 border-2 border-transparent rounded-2xl outline-none transition-all font-medium ${exp.current ? "bg-slate-100 text-slate-400 cursor-not-allowed" : "bg-slate-50 focus:border-blue-500 focus:bg-white"}`}
-                    placeholder="Jun 2024"
+                    className={`${inputClass} pl-4 min-h-35 py-3 resize-none`}
+                    placeholder="• Developed and maintained web applications...&#10;• Led a team of 5 developers to deliver projects on time..."
                   />
                 </div>
               </div>
-
-              {/* Description */}
-              <div className="md:col-span-2 space-y-2">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Achievements & Responsibilities</label>
-                <textarea
-                  name="description"
-                  value={exp.description}
-                  onChange={(e) => handleChange(index, e)}
-                  className="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-3xl h-44 outline-none transition-all font-medium resize-none text-slate-700 shadow-inner"
-                  placeholder="• Managed high customer traffic and resolved technical issues...&#10;• Analyzed data to improve business efficiency..."
-                />
-              </div>
-
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
+      {/* Full-width Add Button */}
       {experience.length > 0 && (
         <button
           onClick={addExperience}
-          className="w-full py-6 border-2 border-dashed border-slate-200 rounded-3xl text-slate-400 font-bold hover:bg-slate-50 hover:border-blue-300 hover:text-blue-600 transition-all flex items-center justify-center gap-2 group"
+          className="w-full py-4 border-2 border-dashed border-blue-100 rounded-3xl bg-blue-50/30 text-blue-600 font-black flex items-center justify-center gap-2 hover:bg-blue-50 hover:border-blue-200 transition-all active:scale-[0.99] group"
         >
-          <Plus size={20} weight="bold" className="group-hover:rotate-90 transition-transform" />
+          <div className="bg-blue-600 text-white p-1 rounded-lg group-hover:scale-110 transition-transform">
+            <Plus size={16} weight="bold" />
+          </div>
           Add Another Experience
         </button>
       )}

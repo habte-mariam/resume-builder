@@ -1,5 +1,5 @@
 import React from "react";
-import { Book, Globe, Calendar, Trash, Plus, Quotes } from "@phosphor-icons/react";
+import { Book, Globe, Calendar, Trash, Plus, Quotes, Notepad } from "@phosphor-icons/react";
 
 interface Publication {
     id?: number;
@@ -17,7 +17,10 @@ interface Props {
 
 export default function PublicationsForm({ publications, setPublications }: Props) {
     const addPublication = () => {
-        setPublications([...publications, { name: "", publisher: "", releaseDate: "", url: "", summary: "" }]);
+        setPublications([
+            ...publications,
+            { name: "", publisher: "", releaseDate: "", url: "", summary: "" }
+        ]);
     };
 
     const handleChange = (index: number, e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -27,68 +30,140 @@ export default function PublicationsForm({ publications, setPublications }: Prop
         setPublications(newList);
     };
 
+    const removePublication = (index: number) => {
+        setPublications(publications.filter((_, i) => i !== index));
+    };
+
+    const inputBaseClass = "w-full py-4 bg-slate-50 border-2 border-transparent focus:border-emerald-500 focus:bg-white rounded-2xl outline-none transition-all font-medium text-slate-700 placeholder:text-slate-300";
+    const labelBaseClass = "text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] mb-2 flex items-center gap-2 ml-1";
+
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 text-left pb-10">
+        <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-500 text-left pb-10">
+
+            {/* Header Section */}
             <div className="border-b border-slate-100 pb-5 flex justify-between items-end">
                 <div>
-                    <h2 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-                        <Book size={32} weight="duotone" className="text-emerald-600" /> Publications
-                    </h2>
-                    <p className="text-slate-500 font-medium text-sm">Research papers, articles, or books you've published.</p>
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="p-2 bg-emerald-50 rounded-xl">
+                            <Book size={28} weight="fill" className="text-emerald-600" />
+                        </div>
+                        <h2 className="text-3xl font-black text-slate-900 tracking-tight">Publications</h2>
+                    </div>
+                    <p className="text-slate-500 font-medium text-sm">Research papers, technical articles, or books you've authored.</p>
                 </div>
-                <button onClick={addPublication} className="bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl font-bold text-sm hover:bg-emerald-100 flex items-center gap-2 transition-all border border-emerald-100">
+                <button
+                    onClick={addPublication}
+                    className="flex items-center gap-2 bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 transition-all active:scale-95 shadow-lg shadow-emerald-100"
+                >
                     <Plus size={18} weight="bold" /> Add Publication
                 </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-6">
+            {/* Empty State */}
+            {publications.length === 0 && (
+                <div className="py-20 text-center border-2 border-dashed border-slate-100 rounded-[3rem] bg-slate-50/40">
+                    <Notepad size={48} weight="thin" className="mx-auto text-slate-300 mb-4" />
+                    <p className="text-slate-400 font-medium">No publications listed yet. Share your knowledge!</p>
+                </div>
+            )}
+
+            {/* Publications Grid */}
+            <div className="grid grid-cols-1 gap-8">
                 {publications.map((pub, index) => (
-                    <div key={index} className="group relative bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                    <div
+                        key={index}
+                        className="group relative bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-xl hover:shadow-emerald-500/5 transition-all animate-in zoom-in-95"
+                    >
                         <button
-                            onClick={() => setPublications(publications.filter((_, i) => i !== index))}
-                            className="absolute -top-2 -right-2 p-2 bg-red-50 text-red-500 rounded-full opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                            onClick={() => removePublication(index)}
+                            className="absolute -top-3 -right-3 p-2.5 bg-white text-slate-300 rounded-full shadow-md border border-slate-100 hover:text-red-500 hover:border-red-100 transition-all z-10"
+                            title="Remove publication"
                         >
-                            <Trash size={18} weight="bold" />
+                            <Trash size={20} weight="bold" />
                         </button>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Publication Name / Title *</label>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                            {/* Title */}
+                            <div className="md:col-span-2 space-y-1">
+                                <label className={labelBaseClass}>Publication Name / Title *</label>
                                 <div className="relative">
-                                    <Quotes size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                                    <input name="name" value={pub.name} onChange={(e) => handleChange(index, e)} className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-emerald-500 rounded-2xl outline-none font-semibold transition-all" placeholder="e.g. AI Trends in 2026" />
+                                    <Quotes size={20} weight="bold" className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400/50" />
+                                    <input
+                                        name="name"
+                                        value={pub.name}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`${inputBaseClass} pl-12 text-lg font-bold`}
+                                        placeholder="e.g. Modern Web Architecture"
+                                    />
                                 </div>
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Publisher / Journal</label>
-                                <input name="publisher" value={pub.publisher} onChange={(e) => handleChange(index, e)} className="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-emerald-500 rounded-2xl outline-none font-semibold transition-all" placeholder="e.g. IEEE / Medium / Tech Blog" />
+                            {/* Publisher */}
+                            <div className="space-y-1">
+                                <label className={labelBaseClass}>Publisher / Journal</label>
+                                <input
+                                    name="publisher"
+                                    value={pub.publisher}
+                                    onChange={(e) => handleChange(index, e)}
+                                    className={`${inputBaseClass} px-5`}
+                                    placeholder="e.g. IEEE, Medium, or Personal Blog"
+                                />
                             </div>
 
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Release Date</label>
+                            {/* Release Date */}
+                            <div className="space-y-1">
+                                <label className={labelBaseClass}>Release Date</label>
                                 <div className="relative">
-                                    <Calendar size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                                    <input name="releaseDate" value={pub.releaseDate} onChange={(e) => handleChange(index, e)} className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-emerald-500 rounded-2xl outline-none transition-all" placeholder="e.g. Feb 2025" />
+                                    <Calendar size={18} weight="bold" className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                    <input
+                                        name="releaseDate"
+                                        value={pub.releaseDate}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`${inputBaseClass} pl-12 pr-5`}
+                                        placeholder="e.g. June 2026"
+                                    />
                                 </div>
                             </div>
 
-                            <div className="col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Publication URL</label>
+                            {/* URL */}
+                            <div className="md:col-span-2 space-y-1">
+                                <label className={labelBaseClass}>
+                                    <Globe size={14} weight="bold" className="text-blue-500" /> Publication URL
+                                </label>
                                 <div className="relative">
                                     <Globe size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                                    <input name="url" value={pub.url} onChange={(e) => handleChange(index, e)} className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-transparent focus:border-emerald-500 rounded-2xl outline-none transition-all" placeholder="https://doi.org/..." />
+                                    <input
+                                        name="url"
+                                        value={pub.url}
+                                        onChange={(e) => handleChange(index, e)}
+                                        className={`${inputBaseClass} pl-12 pr-5 text-sm`}
+                                        placeholder="https://doi.org/... or https://medium.com/..."
+                                    />
                                 </div>
                             </div>
 
-                            <div className="col-span-2 space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Short Summary</label>
-                                <textarea name="summary" value={pub.summary} onChange={(e) => handleChange(index, e)} className="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-emerald-500 rounded-2xl h-24 outline-none resize-none transition-all shadow-inner" placeholder="Briefly explain what your publication covers..." />
+                            {/* Summary */}
+                            <div className="md:col-span-2 space-y-1">
+                                <label className={labelBaseClass}>Summary</label>
+                                <textarea
+                                    name="summary"
+                                    value={pub.summary}
+                                    onChange={(e) => handleChange(index, e)}
+                                    className={`${inputBaseClass} px-5 h-28 resize-none leading-relaxed shadow-inner`}
+                                    placeholder="Describe the key takeaways or the impact of your work..."
+                                />
                             </div>
                         </div>
                     </div>
                 ))}
             </div>
+
+            {/* Footer Tip */}
+            {publications.length > 0 && (
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] text-center pt-4">
+                    Research & Thought Leadership
+                </p>
+            )}
         </div>
     );
 }
