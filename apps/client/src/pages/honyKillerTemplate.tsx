@@ -7,7 +7,46 @@ import {
 
 // ፕሮፕስ ታይፕ መግለጫ
 interface ResumeProps {
-  data: any;
+  data: ResumeData | null | undefined;
+}
+
+interface SkillOrLanguage {
+  name?: string;
+  level?: string;
+  proficiency?: string;
+}
+
+interface EducationItem {
+  school?: string;
+  startDate?: string;
+  endDate?: string;
+  degree?: string;
+  fieldOfStudy?: string;
+  description?: string;
+}
+
+interface ExperienceItem {
+  company?: string;
+  startDate?: string;
+  endDate?: string;
+  current?: boolean;
+  role?: string;
+  description?: string;
+}
+
+interface ResumeData {
+  avatarUrl?: string;
+  fullName?: string;
+  phoneNumber?: string;
+  email?: string;
+  location?: string;
+  jobTitle?: string;
+  summary?: string;
+  website?: string;
+  skills?: SkillOrLanguage[];
+  languages?: SkillOrLanguage[];
+  education?: EducationItem[];
+  experience?: ExperienceItem[];
 }
 
 const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
@@ -75,7 +114,7 @@ const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
             Language
           </h2>
           <div className="space-y-3">
-            {languages.map((lang: any, i: number) => (
+            {languages.map((lang: SkillOrLanguage, i: number) => (
               <div key={i} className="text-[10px]">
                 <div className="flex justify-between mb-1">
                   <span className="uppercase">{lang.name}</span>
@@ -83,7 +122,7 @@ const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
                 <div className="h-1.5 w-full bg-[#1A252F] rounded-full">
                   <div
                     className="h-full bg-white rounded-full"
-                    style={{ width: getLevelWidth(lang.proficiency) }}
+                    style={{ width: getLevelWidth(lang.proficiency ?? "") }}
                   />
                 </div>
               </div>
@@ -97,7 +136,7 @@ const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
             Skills
           </h2>
           <div className="space-y-3">
-            {skills.map((skill: any, i: number) => (
+            {skills.map((skill: SkillOrLanguage, i: number) => (
               <div key={i} className="text-[10px]">
                 <div className="flex justify-between mb-1 uppercase tracking-tight">
                   <span>{skill.name}</span>
@@ -105,7 +144,7 @@ const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
                 <div className="h-1.5 w-full bg-[#1A252F] rounded-full">
                   <div
                     className="h-full bg-white rounded-full"
-                    style={{ width: getLevelWidth(skill.level) }}
+                    style={{ width: getLevelWidth(skill.level ?? "") }}
                   />
                 </div>
               </div>
@@ -163,7 +202,7 @@ const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
                 </div>
               </div>
               <div className="space-y-4 px-2 text-[11px]">
-                {education.map((edu: any, i: number) => (
+                {education.map((edu: EducationItem, i: number) => (
                   <div key={i}>
                     <div className="flex justify-between font-bold text-[#2C3E50] mb-1">
                       <span>{edu.school}</span>
@@ -188,7 +227,7 @@ const JhonyKillerTemplate: React.FC<ResumeProps> = ({ data }) => {
                 </div>
               </div>
               <div className="space-y-4 px-2 text-[11px]">
-                {experience.map((exp: any, i: number) => (
+                {experience.map((exp: ExperienceItem, i: number) => (
                   <div key={i}>
                     <div className="flex justify-between font-bold text-[#2C3E50] mb-1">
                       <span>{exp.company}</span>
