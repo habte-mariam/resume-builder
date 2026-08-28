@@ -1,0 +1,11 @@
+{
+  "name": "resume-builder",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev --prefix apps/client",
+    "dev:server": "npm run dev --prefix apps/server"
+  }
+}
