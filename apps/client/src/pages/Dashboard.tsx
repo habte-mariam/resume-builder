@@ -11,18 +11,75 @@ import {
   MagnifyingGlass,
   SquaresFour,
   List as MenuIcon,
-  DotsThreeVertical
+  DotsThreeVertical,
+  Check
 } from "@phosphor-icons/react";
+
+// ከእርስዎ Folder Structure ጋር የተጣጣሙ Imports
+import { SAMPLE_CV_DATA } from "../data/sampleCvData";
+import JhonyKillerTemplate from "../components/templates/JhonyKillerTemplate";
+import ClassicTemplate from "../components/templates/ClassicTemplate";
+import ModernTemplate from "../components/templates/ModernTemplate";
 
 type Resume = {
   id: string;
   title?: string;
+  templateId?: string;
 };
+
+const TEMPLATES = [
+  {
+    id: "jhony-killer",
+    title: "Modern Executive",
+    description: "ዘመናዊ የሁለት አምድ (2-Column) ዲዛይን ለቴክኖሎጂ እና ለሙያተኞች",
+    tag: "Popular"
+  },
+  {
+    id: "classic",
+    title: "Classic Professional",
+    description: "ቀላል እና ግልጽ የሆነ ባህላዊ የCV አቀራረብ",
+    tag: "Classic"
+  },
+  {
+    id: "modern",
+    title: "Modern Minimalist",
+    description: "ለአነስተኛ እና ማራኪ የጽሑፍ አቀራረብ የሚሆን ዲዛይን",
+    tag: "Simple"
+  }
+];
+
+function RenderTemplatePreview({ templateId }: { templateId: string }) {
+  const data = SAMPLE_CV_DATA;
+
+  const renderComponent = () => {
+    switch (templateId) {
+      case "jhony-killer":
+        return <JhonyKillerTemplate data={data} />;
+      case "classic":
+        return <ClassicTemplate data={data} />;
+      case "modern":
+      default:
+        return <ModernTemplate data={data} />;
+    }
+  };
+
+  return (
+    <div className="w-full h-full overflow-hidden relative bg-white select-none pointer-events-none">
+      <div 
+        className="w-200 origin-top-left transform scale-[0.25] sm:scale-[0.28] md:scale-[0.3]" 
+        style={{ height: "1130px" }}
+      >
+        {renderComponent()}
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cvName, setCvName] = useState("");
+  const [selectedTemplate, setSelectedTemplate] = useState("jhony-killer");
   const [loading, setLoading] = useState(false);
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -30,7 +87,6 @@ export default function Dashboard() {
 
   const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-  // 1. ነባር Resumes ከ Backend ለመቀበል
   useEffect(() => {
     const fetchResumes = async () => {
       try {
@@ -43,14 +99,21 @@ export default function Dashboard() {
     fetchResumes();
   }, [API_BASE_URL]);
 
-  // 2. አዲስ Resume ለመፍጠር
+  const closeModal = () => {
+    if (loading) return;
+    setIsModalOpen(false);
+    setCvName("");
+    setSelectedTemplate("jhony-killer");
+  };
+
   const handleCreate = async () => {
     if (!cvName.trim()) return;
 
     setLoading(true);
     try {
       const response = await axios.post(`${API_BASE_URL}/api/resumes`, {
-        title: cvName,
+        title: cvName.trim(),
+        templateId: selectedTemplate,
         experience: [],
         education: [],
         skills: [],
@@ -83,8 +146,7 @@ export default function Dashboard() {
       });
 
       const newResume = response.data;
-      setIsModalOpen(false);
-      setCvName("");
+      closeModal();
       navigate(`/editor/${newResume.id}`);
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -92,21 +154,19 @@ export default function Dashboard() {
       } else {
         console.error("Unexpected Error:", error);
       }
-      alert("ከቤክአንድ ጋር መገናኘት አልተቻለም። ሰርቨሩ በ 5000 ላይ መነሳቱን አረጋግጥ።");
+      alert("ከቤክአንድ ጋር መገናኘት አልተቻለም። ሰርቨሩ በ 5000 ላይ መነሳቱን አረጋግጥ። / Failed to connect to server.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Search filter
   const filteredResumes = resumes.filter((r) =>
     r.title?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <div className="flex flex-col lg:flex-row min-h-screen bg-[#FBFBFB] text-slate-900 font-sans">
-      
-      {/* --- SIDEBAR --- */}
+      {/* SIDEBAR */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-100 p-6 transform transition-transform duration-300 lg:relative lg:translate-x-0 ${
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0"
@@ -142,9 +202,8 @@ export default function Dashboard() {
         </div>
       </aside>
 
-      {/* --- MAIN CONTENT --- */}
+      {/* MAIN CONTENT */}
       <main className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
-        {/* Mobile Header */}
         <header className="lg:hidden flex justify-between items-center p-4 bg-white border-b sticky top-0 z-40">
           <button onClick={() => setIsMobileMenuOpen(true)}>
             <MenuIcon size={24} />
@@ -153,9 +212,9 @@ export default function Dashboard() {
           <UserCircle size={28} weight="duotone" className="text-slate-400" />
         </header>
 
-        <div className="p-6 lg:p-12 max-w-5xl w-full mx-auto">
+        <div className="p-6 lg:p-12 max-w-6xl w-full mx-auto space-y-12">
           {/* Header Area */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">My Resumes</h1>
               <p className="text-slate-500 font-medium">Create or manage your professional documents.</p>
@@ -172,57 +231,103 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Create New Button */}
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="h-56 md:h-64 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-4xl p-8 flex flex-col justify-between items-start text-white shadow-lg hover:scale-[1.02] transition-all relative overflow-hidden group cursor-pointer"
-            >
-              <div className="bg-white/20 p-3 rounded-xl backdrop-blur-md">
-                <Plus size={24} weight="bold" />
-              </div>
-              <div className="text-left">
-                <h3 className="text-xl font-bold">Create New</h3>
-                <p className="text-blue-100 text-sm opacity-80">Build your career profile</p>
-              </div>
-            </button>
-
-            {/* Dynamic Resumes List */}
-            {filteredResumes.map((resume) => (
-              <div
-                key={resume.id}
-                onClick={() => navigate(`/editor/${resume.id}`)}
-                className="h-56 md:h-64 bg-white border border-slate-100 rounded-4xl p-6 flex flex-col shadow-sm hover:shadow-md transition-all cursor-pointer group"
+          {/* Section 1: My Resumes Grid */}
+          <div>
+            <h2 className="text-xl font-bold mb-4 text-slate-800">የእርስዎ የሲቪ ዝርዝር</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Create New Card */}
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="h-56 bg-linear-to-br from-blue-600 to-indigo-700 rounded-3xl p-6 flex flex-col justify-between items-start text-white shadow-lg hover:scale-[1.02] transition-all relative overflow-hidden group cursor-pointer"
               >
-                <div className="flex-1 bg-slate-50 rounded-2xl mb-4 flex items-center justify-center group-hover:bg-slate-100 transition-colors">
-                  <Layout size={40} className="text-slate-300" />
+                <div className="bg-white/20 p-3 rounded-xl backdrop-blur-md">
+                  <Plus size={24} weight="bold" />
                 </div>
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className="font-bold text-slate-800 truncate max-w-[150px]">{resume.title || "Untitled Resume"}</h3>
-                    <span className="text-[11px] text-slate-400 font-bold uppercase flex items-center gap-1 mt-1">
-                      <Clock size={14} /> Recently updated
-                    </span>
+                <div className="text-left">
+                  <h3 className="text-xl font-bold">Create New</h3>
+                  <p className="text-blue-100 text-sm opacity-80">Build your career profile</p>
+                </div>
+              </button>
+
+              {/* Dynamic Resumes */}
+              {filteredResumes.map((resume) => (
+                <div
+                  key={resume.id}
+                  onClick={() => navigate(`/editor/${resume.id}`)}
+                  className="h-56 bg-white border border-slate-100 rounded-3xl p-6 flex flex-col shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                >
+                  <div className="flex-1 bg-slate-50 rounded-2xl mb-4 flex items-center justify-center group-hover:bg-slate-100 transition-colors">
+                    <Layout size={40} className="text-slate-300" />
                   </div>
-                  <DotsThreeVertical size={20} weight="bold" className="text-slate-400 hover:text-slate-700" />
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="font-bold text-slate-800 truncate max-w-37.5">
+                        {resume.title || "Untitled Resume"}
+                      </h3>
+                      <span className="text-[11px] text-slate-400 font-bold uppercase flex items-center gap-1 mt-1">
+                        <Clock size={14} /> Recently updated
+                      </span>
+                    </div>
+                    <DotsThreeVertical size={20} weight="bold" className="text-slate-400 hover:text-slate-700" />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+          </div>
+
+          {/* Section 2: Available Templates Showcase */}
+          <div>
+            <div className="mb-6">
+              <h2 className="text-xl font-bold text-slate-800">የሲቪ Templates (ዲዛይኖች)</h2>
+              <p className="text-sm text-slate-500">ከነዚህ ዲዛይኖች አንዱን በመምረጥ መጀመር ይችላሉ</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {TEMPLATES.map((tmpl) => (
+                <div
+                  key={tmpl.id}
+                  className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div>
+                    <div className="relative h-48 bg-slate-100 overflow-hidden border-b border-slate-100">
+                      <RenderTemplatePreview templateId={tmpl.id} />
+                      <span className="absolute top-3 right-3 bg-black text-white text-[10px] uppercase font-bold px-3 py-1 rounded-full z-10">
+                        {tmpl.tag}
+                      </span>
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-extrabold text-slate-900 text-lg">{tmpl.title}</h3>
+                      <p className="text-slate-500 text-xs mt-1 leading-relaxed">{tmpl.description}</p>
+                    </div>
+                  </div>
+                  <div className="p-5 pt-0">
+                    <button
+                      onClick={() => {
+                        setSelectedTemplate(tmpl.id);
+                        setIsModalOpen(true);
+                      }}
+                      className="w-full py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
+                    >
+                      በዚህ Template ጀምር
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </main>
 
-      {/* --- MODAL --- */}
+      {/* CREATE RESUME MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-in fade-in"
-            onClick={() => !loading && setIsModalOpen(false)}
+            onClick={closeModal}
           />
-          <div className="relative bg-white w-full max-w-md rounded-4xl p-8 md:p-10 shadow-2xl border border-slate-100 animate-in zoom-in-95 z-10">
+          <div className="relative bg-white w-full max-w-lg rounded-3xl p-6 md:p-8 shadow-2xl border border-slate-100 animate-in zoom-in-95 z-10 max-h-[90vh] overflow-y-auto">
             <button
-              onClick={() => setIsModalOpen(false)}
+              onClick={closeModal}
               className="absolute top-6 right-6 text-slate-400 hover:text-black cursor-pointer"
               disabled={loading}
             >
@@ -231,18 +336,49 @@ export default function Dashboard() {
 
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-black tracking-tight mb-1">Resume Name</h2>
-                <p className="text-slate-500 text-sm">Give your new resume a title.</p>
+                <h2 className="text-2xl font-black tracking-tight mb-1">Create Resume</h2>
+                <p className="text-slate-500 text-sm">ስም ይስጡ እና የሚፈልጉትን Template ይምረጡ።</p>
               </div>
-              <input
-                type="text"
-                value={cvName}
-                onChange={(e) => setCvName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-                placeholder="e.g. Software Engineer Role"
-                className="w-full text-lg font-bold py-3 border-b-2 border-slate-100 focus:border-black outline-none transition-all"
-                autoFocus
-              />
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">Resume Title</label>
+                <input
+                  type="text"
+                  value={cvName}
+                  onChange={(e) => setCvName(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+                  placeholder="e.g. Software Engineer CV"
+                  className="w-full text-base font-bold py-3 px-4 border border-slate-200 rounded-xl focus:border-black outline-none transition-all"
+                  autoFocus
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-bold uppercase text-slate-400 mb-2 block">Select Template</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {TEMPLATES.map((tmpl) => (
+                    <button
+                      key={tmpl.id}
+                      type="button"
+                      onClick={() => setSelectedTemplate(tmpl.id)}
+                      className={`p-3 border rounded-2xl flex flex-col items-center gap-2 transition-all cursor-pointer text-left relative ${
+                        selectedTemplate === tmpl.id
+                          ? "border-black bg-slate-50 ring-2 ring-black"
+                          : "border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      {selectedTemplate === tmpl.id && (
+                        <span className="absolute top-2 right-2 bg-black text-white p-0.5 rounded-full">
+                          <Check size={12} weight="bold" />
+                        </span>
+                      )}
+                      <Layout size={24} className={selectedTemplate === tmpl.id ? "text-black" : "text-slate-400"} />
+                      <span className="text-xs font-bold text-center line-clamp-1">{tmpl.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <button
                 onClick={handleCreate}
                 disabled={!cvName.trim() || loading}
